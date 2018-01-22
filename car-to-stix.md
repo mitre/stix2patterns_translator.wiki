@@ -30,7 +30,7 @@ output smb_write
 * CAR Pseudocode is a clobbered copypasta of the SMB Write analytic
 * Don't know if we want to include 'smb2' as a potential protocol or not.
 
---
+---
 
 ### [CAR-2013-02-003: Processes Spawning cmd.exe](https://car.mitre.org/wiki/CAR-2013-02-003)
 
@@ -70,7 +70,7 @@ create:[process:name = 'cmd.exe]
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 * These are some possible ways of expressing "create" events.
 
---
+---
 
 ### [CAR-2013-02-008: Simultaneous Logins on a Host](https://car.mitre.org/wiki/CAR-2013-02-008)
 
@@ -97,7 +97,7 @@ output multiple_logins
 * Kind of implicitly means "on same host"
 * Requires that Object Paths must be allowed to appear on the right side of a Comparison Operator. Currently the spec says that the right side must be a constant.
 
---
+---
 
 ### [CAR-2013-03-001: Reg.exe called from Command Shell](https://car.mitre.org/wiki/CAR-2013-03-001)
 
@@ -142,7 +142,7 @@ output reg_processes_sorted
 * The STIX relationship model here actually simplifies a lot of the pseudocode by directly typing the processes together
 * It doesn't have the ability to do a count across hosts though and sort by the most common. That type of data arrangement (putting the most matches first) is probably out of scope for STIX?
 
---
+---
 
 ### [CAR-2013-04-002: Quick execution of a series of suspicious commands](https://car.mitre.org/wiki/CAR-2013-04-002)
 
@@ -185,7 +185,7 @@ WITHIN 1800 SECONDS
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 * Requires variable substitution so you can indicate that one action compares to another in a certain way
 
---
+---
 
 ### [CAR-2013-05-002: Suspicious Run Locations](https://car.mitre.org/wiki/CAR-2013-05-002)
 
@@ -216,7 +216,7 @@ output suspicious_locations
 * The pattern contains some endpoint-specific configuration (windir and systemroot). Perhaps those could be defined in the standard? Or do you need some kind of more generic capability to reference environment-specific configuration in the patterns?
 * I had some trouble writing the match patterns against directories
 
---
+---
 
 ### [CAR-2013-05-003: SMB Write Request](https://car.mitre.org/wiki/CAR-2013-05-003)
 
@@ -241,7 +241,7 @@ network-traffic:extensions.smb2-ext.command = 'write']
 * We have no insight into the details of the SMB packets in the spec, although a custom smb-ext2 could be created even in STIX 2.0.
 * Don't know if we want to include 'smb2' as a potential protocol or not.
 
---
+---
 
 ### [CAR-2013-05-004: Execution with AT](https://car.mitre.org/wiki/CAR-2013-05-004)
 
@@ -271,7 +271,7 @@ create:[process:name = 'at.exe']
 * Would probably require the concept of process:create
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 
---
+---
 
 ### [CAR-2013-05-005: SMB Copy and Execution](https://car.mitre.org/wiki/CAR-2013-05-005)
 
@@ -302,7 +302,7 @@ output remote_start
 * I added PRECEDEDBY to correspond to FOLLOWEDBY to get the variable matching in the right order (left side contains the thing you want to match, right side contains what to match against)
 * Kind of implicitly means "on same host as destination". Tricky for a two-host object like network-traffic.
 
---
+---
 
 ### [CAR-2013-07-002: RDP Connection Detection](https://car.mitre.org/wiki/CAR-2013-07-002)
 
@@ -327,15 +327,11 @@ or
 [network-traffic.dst_port = 3389 OR network-traffic.src_port = 3389]
 ```
 
-#### Proposed STIX 2.2 Pattern
-
-N/A
-
 #### Comments
 
 * Network flows in STIX are not split into separate "start" and "end" events.
 
---
+---
 
 ### [CAR-2013-07-005: Command Line Usage of Archiving Software](https://car.mitre.org/wiki/CAR-2013-07-005)
 
@@ -356,13 +352,15 @@ output rar_argument
 
 #### Proposed STIX 2.2 Pattern
 
+```
 create:[process:command_line MATCHES ' a ']
+```
 
 #### Comments
 
 * I'm not sure if the 'a' needs a '.*' before and after.
 
---
+---
 
 ### [CAR-2013-08-001: Execution with schtasks](https://car.mitre.org/wiki/CAR-2013-08-001)
 
@@ -392,7 +390,7 @@ create:[process:name = 'schtasks.exe']
 * Would probably require the concept of process:create
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 
---
+---
 
 ### [CAR-2013-09-003: SMB Session Setups](https://car.mitre.org/wiki/CAR-2013-09-003)
 
@@ -424,7 +422,7 @@ network-traffic:extensions.smb2-ext.command = 'session-setup']
 * We have no insight into the details of the SMB packets in the spec, although a custom smb-ext2 could be created even in STIX 2.0.
 * Don't know if we want to include 'smb2' as a potential protocol or not.
 
---
+---
 
 ### [CAR-2013-09-005: Service Outlier Executables](https://car.mitre.org/wiki/CAR-2013-09-005)
 
@@ -439,22 +437,19 @@ new_services = historic_services - current_services
 output new_services
 ```
 
-#### STIX 2.0 Pattern
-
-```
-
-```
-
 #### Proposed STIX 2.2 Pattern
 
 ```
+create:[process:name NOT IN [create:[process] START now-1].name] STOP now-1
 ```
 
 #### Comments
 
-* The CAR pseudocode is non-sensical because it says the `historic_services` must be both `>` and `<` `now - 1 day`.
+* The CAR pseudocode is nonsensical because it says the `historic_services` must be both `>` and `<` `now - 1 day`. I assume the second requirement (after the `AND` for `historic_services` is a mistake.
+* Needs nested queries and some way to dereference a field from a list of observations
+* Are `START` and `STOP` required to be together?
 
---
+---
 
 ### [CAR-2013-10-002: DLL Injection via Load Library](https://car.mitre.org/wiki/CAR-2013-10-002)
 
@@ -468,21 +463,17 @@ remote_thread = filter (src_image_path != "C:\Path\To\TrustedProgram.exe")
 output remote_thread
 ```
 
-#### STIX 2.0 Pattern
-
-```
-```
-
 #### Proposed STIX 2.2 Pattern
 
 ```
+remote_create:[(thread:start_function = 'LoadLibraryA' OR thread:start_function = 'LoadLibraryW') AND thread:src_image_path NOT IN ("C:\Path\To\TrustedProgram.exe")]
 ```
 
 #### Comments
 
 * We have no insight into threads at all.
 
---
+---
 
 ### [CAR-2014-02-001:  Service Binary Modifications](https://car.mitre.org/wiki/CAR-2014-02-001)
 
@@ -517,7 +508,7 @@ output modified_service
 
 * 
 
---
+---
 
 ### [CAR-2014-03-001: SMB Write Request - NamedPipes](https://car.mitre.org/wiki/CAR-2014-03-001)
 
@@ -546,7 +537,7 @@ network-traffic:extensions.smb2-ext.file_name MATCHES '^\\\\\.\\pipe\\' ]
 * Don't know if we want to include 'smb2' as a potential protocol or not.
 * SMB2 has a unified `WRITE` command for named pipes and regular files.
 
---
+---
 
 ### [CAR-2014-03-005: Remotely Launched Executables via Services](https://car.mitre.org/wiki/CAR-2014-03-005)
 
@@ -576,13 +567,13 @@ or
 
 #### Comments
 
-* The CAR Pseudocode is wrong to -- it should compare the flow `pid` to the *parent* `pid`, not the service `pid`
+* The CAR Pseudocode is wrong to --- it should compare the flow `pid` to the *parent* `pid`, not the service `pid`
 * Requires variable substitution so you can indicate that one action compares to another in a certain way
 * Requires the concept of the pattern being evaluated on a single host
 * One possibility requires generic object w/o selection based on properties (selection is done via variable substitution)
 * Requires a way to link pids to flows
 
---
+---
 
 ### [CAR-2014-03-006: RunDLL32.exe monitoring](https://car.mitre.org/wiki/CAR-2014-03-006)
 
@@ -612,7 +603,7 @@ create:[process:name = 'rundll32.exe']
 * Would probably require the concept of process:create
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 
---
+---
 
 ### [CAR-2014-04-003: Powershell Execution](https://car.mitre.org/wiki/CAR-2014-04-003)
 
@@ -642,7 +633,7 @@ create:[process:name = 'powershell.exe' AND process:parent_ref.name != 'explorer
 * Would probably require the concept of process:create
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 
---
+---
 
 ### [CAR-2014-05-001: RPC Activity](https://car.mitre.org/wiki/CAR-2014-05-001)
 
@@ -669,7 +660,7 @@ output rpc
 
 * Requires variable substitution so you can indicate that one action compares to another in a certain way
 
---
+---
 
 ### [CAR-2014-05-002: Services launching Cmd](https://car.mitre.org/wiki/CAR-2014-05-002)
 
@@ -699,7 +690,7 @@ create:[process:name = 'cmd.exe' AND process:parent_ref.name = 'services.exe']
 * Would probably require the concept of process:create
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 
---
+---
 
 ### [CAR-2014-07-001: Service Search Path Interception](https://car.mitre.org/wiki/CAR-2014-07-001)
 
@@ -734,7 +725,7 @@ create:[process:parent_ref.name = 'services.exe' AND process:command_line NOT MA
 * Would probably require the concept of process:create
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 
---
+---
 
 ### [CAR-2014-11-002: Outlier Parents of Cmd](https://car.mitre.org/wiki/CAR-2014-11-002)
 
@@ -750,15 +741,10 @@ new_cmd = historic_cmd - current_cmd
 output new_cmd
 ```
 
-#### STIX 2.0 Pattern
-
-```
-[process:name = 'cmd.exe' 
-```
-
 #### Proposed STIX 2.2 Pattern
 
 ```
+create:[process:parent_ref:name = 'cmd.exe' AND process:name NOT IN [create:[process:parent_ref:name = 'cmd.exe'] START now-1].name] STOP now-1
 ```
 
 #### Comments
@@ -767,7 +753,7 @@ output new_cmd
 * Would probably require the concept of process:create
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 
---
+---
 
 ### [CAR-2014-11-003: Debuggers for Accessibility Applications](https://car.mitre.org/wiki/CAR-2014-11-003)
 
@@ -798,7 +784,7 @@ create:[process:command_line MATCH '^.* .*(sethc|utilman|osk|narrator|magnify)\.
 * Would probably require the concept of process:create
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 
---
+---
 
 ### [CAR-2014-11-004: Remote PowerShell Sessions](https://car.mitre.org/wiki/CAR-2014-11-004)
 
@@ -823,7 +809,7 @@ wsmprovhost = filter process where (exe == "wsmprovhost.exe" and parent_exe == "
 * Would probably require the concept of process:create
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 
---
+---
 
 ### [CAR-2014-11-005: Remote Registry](https://car.mitre.org/wiki/CAR-2014-11-005)
 
@@ -852,7 +838,7 @@ network-traffic:extensions.smb2-ext.file_name MATCHES '^\\\\\.\\pipe\\winreg' ]
 * CAR Pseudocode is kind of weird because it is specifying API-level information with a flow, which doesn't make sense to me, unless you have a special parser for the data going to the winreg pipe
 * I just noticed that the way we do smb2-ext MAY BE problematic since it requires each message to have be it's own network-traffic object
 
---
+---
 
 ### [CAR-2014-11-006: Windows Remote Management (WinRM)](https://car.mitre.org/wiki/CAR-2014-11-006)
 
@@ -871,7 +857,7 @@ output winrm, winrm_s
 [network-traffic:dst_port IN (5985, 5986)]
 ```
 
---
+---
 
 ### [CAR-2014-11-007: Remote Windows Management Instrumentation (WMI) over RPC](https://car.mitre.org/wiki/CAR-2014-11-007)
 
@@ -883,21 +869,17 @@ wmi_flow = filter flows where (dest_port == 135 and proto_info.rpc_interface == 
 output wmi_flow
 ```
 
-#### STIX 2.0 Pattern
-
-```
-```
-
 #### Proposed STIX 2.2 Pattern
 
 ```
+[network-traffic:dst_port = 135 AND network-traffic:protocols[*] = 'rpc' AND network-traffic:extensions.rpc-ext.interface = 'IRemUnknown2']
 ```
 
 #### Comments
 
-* 
+* Don't know what the RPC traffic looks like, so I'm just making some guesses about what the pattern should look like.
 
---
+---
 
 ### [CAR-2014-11-008: Command Launched from WinLogon](https://car.mitre.org/wiki/CAR-2014-11-008)
 
@@ -927,7 +909,7 @@ create:[process:parent_ref.name = 'winlogon.exe' and process:name = 'cmd.exe']
 * Would probably require the concept of process:create
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 
---
+---
 
 ### [CAR-2014-12-001: Remotely Launched Executables via WMI](https://car.mitre.org/wiki/CAR-2014-12-001)
 
@@ -948,21 +930,19 @@ remote_wmi_process = join wmi_children, wmi_flow where (
 output remote_wmi_process
 ```
 
-#### STIX 2.0 Pattern
-
-```
-```
-
 #### Proposed STIX 2.2 Pattern
 
 ```
+[network-traffic:src_port >= 49152 AND network-traffic:dst_port >= 49152 AND network-traffic:protocols[*] = 'rpc' AND network-traffic:extensions.rpc-ext.interface = 'IRemUnknown2' AND network-traffic:dst_process_ref.pid IN [process:parent_ref.name = 'wmiprvse.exe']:pid]
 ```
 
 #### Comments
 
-* 
+* Do we need some sort of join feature?
+* Need the ability to perform subqueries
+* Need some ability to select a field from the result of a subquery
 
---
+---
 
 ### [CAR-2015-04-001: Remotely Scheduled Tasks via AT](https://car.mitre.org/wiki/CAR-2015-04-001)
 
@@ -996,7 +976,7 @@ or
 
 * Not sure if we want to have an atsvc-ext
 
---
+---
 
 ### [CAR-2015-04-002: Remotely Scheduled Tasks via Schtasks](https://car.mitre.org/wiki/CAR-2015-04-002)
 
@@ -1015,14 +995,14 @@ output schtasks_rpc
 #### Proposed STIX 2.2 Pattern
 
 ```
-[network-traffic:src_port >= 49152 AND network-traffic:dst_port >= 49152 AND ...]
+[network-traffic:src_port >= 49152 AND network-traffic:dst_port >= 49152 AND network-traffic:protocols[*] = 'rpc' AND network-traffic:extensions.rpc-ext.interface = 'ITaskSchedulerService']
 ```
 
 #### Comments
 
-* Dunno how to handle rpc_interface stuff.
+* Don't know what the RPC traffic looks like, so I'm just making some guesses about what the pattern should look like.
 
---
+---
 
 ### [CAR-2015-07-001: All Logins Since Last Boot](https://car.mitre.org/wiki/CAR-2015-07-001)
 
@@ -1042,11 +1022,6 @@ compromised_accounts = unique(user_logins.user)
 output users
 ```
 
-#### STIX 2.0 Pattern
-
-```
-```
-
 #### Proposed STIX 2.2 Pattern
 
 ```
@@ -1054,9 +1029,9 @@ output users
 
 #### Comments
 
-* 
+* Do we need aggregation operations like `max`?
 
---
+---
 
 ### [CAR-2016-03-001: Host Discovery Commands](https://car.mitre.org/wiki/CAR-2016-03-001)
 
@@ -1096,7 +1071,7 @@ create:[process:name = 'hostname.exe' OR process:name = 'ipconfig.exe' OR proces
 * Would probably require the concept of process:create
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object
 
---
+---
 
 ### [CAR-2016-03-002: Create Remote Process via WMIC](https://car.mitre.org/wiki/CAR-2016-03-002)
 
@@ -1126,7 +1101,7 @@ create:[process:name = 'wmic.exe' AND process:command_line MATCHES ' process cal
 * Would probably require the concept of process:create
 * I wasn't sure whether process "name" was the name of the executable or not. If not it could be a reference to a file object 
 
---
+---
 
 ### [CAR-2016-04-002: User Activity from Clearing Event Logs](https://car.mitre.org/wiki/CAR-2016-04-002)
 
@@ -1147,7 +1122,7 @@ create:[process:name = 'wmic.exe' AND process:command_line MATCHES ' process cal
 
 * Requires new `event` object type
 
---
+---
 
 ### [CAR-2016-04-003: User Activity from Stopping Windows Defensive Services](https://car.mitre.org/wiki/CAR-2016-04-003)
 
@@ -1170,7 +1145,7 @@ param2 == "stopped"
 
 * Requires new `event` object type 
 
---
+---
 
 ### [CAR-2016-04-004: Successful Local Account Login](https://car.mitre.org/wiki/CAR-2016-04-004)
 
@@ -1191,7 +1166,7 @@ EventCode == 4624 and [target_user_name] != "ANONYMOUS LOGON" and
 
 * Requires new `event` object type and `logon_success` extension.
 
---
+---
 
 ### [CAR-2016-04-005: Remote Desktop Logon](https://car.mitre.org/wiki/CAR-2016-04-005)
 
