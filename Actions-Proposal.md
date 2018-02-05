@@ -70,4 +70,6 @@ network-traffic | end, start, message
 process | create, terminate
 windows-registry-key | add, edit, remove
 
+TODO: Add actions for other object types
+
 There are a few things to consider when adding actions. Some objects may not have actions. Other objects already have some features which built in which make actions redundant.  For example, `network-flow` can already express the above-listed actions with its `start`, `end`, and `encapsulates_refs` properties. Additionally, for compatibility, objects should be allowed to have no actions specified, even if they may have actions in general.
