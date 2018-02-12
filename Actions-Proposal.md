@@ -8,6 +8,24 @@ cmd = filter process where (exe == "cmd.exe")
 output cmd
 ```
 
+# Action Types
+
+In addition to the syntax, the action types applicable to each object type must be defined. Here are some proposed actions, largely taken directly from CAR.
+
+Object | Actions
+-------|--------
+file | create, delete, modify, read, timestomp, write
+directory | create, delete, modify, timestomp
+network-traffic | end, start, message
+process | create, terminate
+windows-registry-key | add, edit, remove
+
+TODO: Add actions for other object types
+
+There are a few things to consider when adding actions. Some objects may not have actions. Other objects already have some features which built in which make actions redundant.  For example, `network-flow` can already express the above-listed actions with its `start`, `end`, and `encapsulates_refs` properties. Additionally, for compatibility, objects should be allowed to have no actions specified, even if they may have actions in general.
+
+#Implementation Options
+
 ## Option 1
 
 The method which best fits the current STIX objects and patterns would be to simply add a standard property called `action` to STIX objects. This would require no changes to the grammar of STIX patterns. The user would then query for such an object as follows:
@@ -56,20 +74,4 @@ process:terminate:[name = 'cmd.exe'] OR file:delete:[name = 'cmd.exe']
 
 ## Option 3
 
-Another option would be to simply add the desired properties to each object type as needed, rather than creating a new generalized concept.  For example, `process` and `file` objects already have a `created` timestamp property.  Under this option, we could simply create optional timestamp properties `terminated` and `deleted`, respectively.
-
-# Action Types
-
-In addition to the syntax, the action types applicable to each object type must be defined. Here are some proposed actions, largely taken directly from CAR.
-
-Object | Actions
--------|--------
-file | create, delete, modify, read, timestomp, write
-directory | create, delete, modify, timestomp
-network-traffic | end, start, message
-process | create, terminate
-windows-registry-key | add, edit, remove
-
-TODO: Add actions for other object types
-
-There are a few things to consider when adding actions. Some objects may not have actions. Other objects already have some features which built in which make actions redundant.  For example, `network-flow` can already express the above-listed actions with its `start`, `end`, and `encapsulates_refs` properties. Additionally, for compatibility, objects should be allowed to have no actions specified, even if they may have actions in general.
+Another option would be to simply add the desired properties to each object type as needed, rather than creating a new generalized concept.  For example, `process` and `file` objects already have a `created` timestamp property.  Under this option, we could simply create optional timestamp properties `terminated` and `deleted`, respectively. For files, we could also have an array for `modified` and other similar fields if we want to be able to track the history of the `file`.  Alternatively, `file` could remain unchanged, and actions can be inferred by tracking multiple objects with the same `name` and `hashes` or something similar. `network-traffic` objects already have `start` and `end` fields, and messages could be tracked using `encapsulates_refs`. An `windows-registry-key` or `directory` object could have fields added or modified similarly to a `file`.
