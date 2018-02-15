@@ -31,8 +31,8 @@ path | The file/pipe read, written, etc. This is actually a constructed field. D
 length | The length of object being written or read | _integer_
 offset | The offset within the object being written or read | _integer_
 status | The status code for the packet (Windows NTSTATUS type) | There are many, some examples include: STATUS\_SUCCESS, STATUS\_NO\_SUCH\_FILE, STATUS\_ACCESS\_DENIED, STATUS\_LOGON\_FAILURE, STATUS\_NOT\_SUPPORTED, STATUS\_CANCELLED, etc
-file_id | Negotiated id for a file or pipe. May be necessary if file\_id is not connected to its *path* during data collection. | _integer_
-tree_id | Negotiated id for a share. May be necessary if tree\_id is not connected to its *path* during data collection. | _integer_
+file\_id | Negotiated id for a file or pipe. May be necessary if *file\_id* is not connected to its *path* during data collection. | _integer_
+tree\_id | Negotiated id for a share. May be necessary if *tree\_id* is not connected to its *path* during data collection. | _integer_
 
 
 #### References
