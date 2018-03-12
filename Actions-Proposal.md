@@ -27,6 +27,8 @@ There are a few things to consider when adding actions. Some objects may not hav
 
 ## Option 1
 
+**Currently Testing**
+
 The method which best fits the current STIX objects and patterns would be to simply add a standard property called `action` to STIX objects. This would require no changes to the grammar of STIX patterns. The user would then query for such an object as follows:
 
 ```
