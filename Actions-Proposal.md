@@ -25,9 +25,9 @@ There are a few things to consider when adding actions. Some objects may not hav
 
 # Implementation Options
 
-## Option 1
+In the stix-pattern-translator, we have gone ahead and implemented [Option 1](#option-1) with the actions listed in the table above. We have also incorporated some ideas from [Option 3](#option-3). For example, we have omitted actions from some STIX Objects such as `network-traffic`.
 
-**Currently Testing**
+## Option 1
 
 The method which best fits the current STIX objects and patterns would be to simply add a standard property called `action` to STIX objects. This would require no changes to the grammar of STIX patterns. The user would then query for such an object as follows:
 
