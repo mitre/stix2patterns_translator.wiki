@@ -1,3 +1,5 @@
 * [[car-to-stix]]
 * [[Change-Proposal-Process]]
 * [[Actions-Proposal]]
+* [[SMB-Extension-Proposal]]
+* [[Property-Comparison-Proposal]]
