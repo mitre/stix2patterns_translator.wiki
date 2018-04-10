@@ -16,7 +16,7 @@ There are two fundamental components that must be implemented.
 
 ### Comparisons to non-constants
 
-As of this writing, object properties can only be compared against constants within Comparison Expressions. To implement both example expressions above, we will need to add support for the non-constants on the right-hand side of the non-comparison expression. More specifically, we need to be able to support an Object Path on the right-hand side of a Comparison Expression.
+As of this writing, object properties can only be compared against constants within Comparison Expressions. To implement both example expressions above, we will need to add support for non-constants on the right-hand side of the comparison expression. More specifically, we need to be able to support an Object Path on the right-hand side of a Comparison Expression.
 
 ### 'AS' Operator
 
